@@ -80,7 +80,7 @@ export function calculateSubnet(cidr) {
     first = network;
     last = broadcast;
   } else {
-    usable = total - 2;
+    usable = total - 1;
     first = network + 1;
     last = broadcast - 1;
   }
