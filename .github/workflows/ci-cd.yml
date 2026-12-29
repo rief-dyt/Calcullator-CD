@@ -1,0 +1,73 @@
+name: CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Application
+        run: npm run build
+
+      - name: Run Testing
+        run: npm test
+
+      # Artifact hanya dibuat untuk push ke main (bukan pull request).
+      - name: Upload Pages Artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    # Hanya jalan jika build-and-test sukses. Jika gagal, job ini otomatis skipped.
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify Live Application
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          BASE="${PAGE_URL%/}"
+          for i in $(seq 1 20); do
+            BODY=$(curl -fsS "$BASE/version.json?t=$(date +%s)" 2>/dev/null || true)
+            echo "Percobaan $i: $BODY"
+            if echo "$BODY" | grep -q "$EXPECTED_SHA"; then
+              curl -fsS -o /dev/null "$BASE/" && echo "Aplikasi live: $BASE/"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Aplikasi belum menjalankan commit terbaru."
+          exit 1

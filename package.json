@@ -1,0 +1,14 @@
+{
+  "name": "subnet-calc-pages",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "start": "node scripts/build.mjs && npx --yes serve dist"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.0"
+  }
+}

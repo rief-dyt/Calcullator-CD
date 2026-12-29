@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Subnet IPv4</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; }
+  input, button { font-size: 1rem; padding: 8px 10px; }
+  input { width: 60%; }
+  table { margin-top: 16px; border-collapse: collapse; width: 100%; }
+  td { border-bottom: 1px solid #ccc; padding: 6px 4px; }
+  td:first-child { color: #555; width: 40%; }
+  .err { color: #b00020; margin-top: 12px; }
+  footer { margin-top: 32px; font-size: .85rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>Kalkulator Subnet IPv4</h1>
+<p>Masukkan alamat dengan prefix, contoh <code>192.168.1.10/24</code>.</p>
+<input id="cidr" value="192.168.1.10/24" aria-label="Alamat CIDR">
+<button id="go">Hitung</button>
+<div id="out"></div>
+<footer>Versi: <a href="version.json">version.json</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
